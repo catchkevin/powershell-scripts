@@ -1,9 +1,11 @@
 I am in need to build an application.
 
 *It is an application for sports facilites
-**This needs to be a website application as well as we need to create a mobile application for Apple and Android stores
+**This needs to be a website application as well as we need to create a mobile application for both Apple and Android stores
 
-*I want to start with single facilites that are running daily events but weekly scheduled for recreational sporting teams.
+*The concept is to have companies/customers that have facilite(s) that are running daily events but weekly scheduled for recreational sporting teams. We will have a section for tournaments and being able to create brackets, field scheduling, ump/refs as well.
+*Customers
+*Facilities Locations
 *Field Game assignments
 *Field Scheduling
 *Umpires and referre Registration
