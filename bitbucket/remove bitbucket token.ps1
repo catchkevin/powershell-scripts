@@ -1,1 +1,1 @@
-Remove-Variable Token
+Remove-Variable Token -Scope Global -ErrorAction SilentlyContinue

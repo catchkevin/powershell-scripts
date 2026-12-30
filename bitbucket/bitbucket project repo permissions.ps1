@@ -1,16 +1,16 @@
-$BaseUrl  = "http://bitbucket.xifin.com:7990"
+$BaseUrl  = "http://bitbucket.xifin.com:7990"  # HTTP only: server has no HTTPS listener, so the token is sent unencrypted
 $OutFile  = ".\bitbucket_repo_permissions.csv"
 
 # Prompt for token once per session (masked, not saved in file)
-if (-not $Token -or $Token -like "paste*") {
+if (-not $global:Token -or $global:Token -like "paste*") {
     $secure = Read-Host "Bitbucket token" -AsSecureString
-    $Token  = [System.Net.NetworkCredential]::new("", $secure).Password
+    $global:Token = [System.Net.NetworkCredential]::new("", $secure).Password
 }
-$Headers = @{ Authorization = "Bearer $Token" }
+$Headers = @{ Authorization = "Bearer $global:Token" }
 
 # Prompt for projects (names or keys, comma separated)
-$input = Read-Host "Projects (comma separated, names or keys)"
-$Projects = $input -split "," | ForEach-Object { $_.Trim() } | Where-Object { $_ }
+$projInput = Read-Host "Projects (comma separated, names or keys)"
+$Projects = $projInput -split "," | ForEach-Object { $_.Trim() } | Where-Object { $_ }
 if (-not $Projects) { Write-Error "No projects entered."; return }
 
 function Get-Paged($url) {
@@ -46,7 +46,7 @@ try {
     Invoke-RestMethod -Uri "$BaseUrl/rest/api/1.0/projects?limit=1" -Headers $Headers | Out-Null
 } catch {
     Write-Error "Auth failed: $($_.Exception.Message)"
-    Write-Host "Clear the token and re-run:  Remove-Variable Token" -ForegroundColor Yellow
+    Write-Host "Clear the token and re-run:  Remove-Variable Token -Scope Global" -ForegroundColor Yellow
     return
 }
 

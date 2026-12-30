@@ -1,4 +1,4 @@
-$BaseUrl  = "http://bitbucket.xifin.com:7990"
+$BaseUrl  = "http://bitbucket.xifin.com:7990"  # HTTP only: server has no HTTPS listener, so the token is sent unencrypted
 $OutFile  = ".\bitbucket_group_members.csv"
 
 # Optional: only pull groups that showed up in the repo permissions CSV
@@ -6,11 +6,11 @@ $OutFile  = ".\bitbucket_group_members.csv"
 $PermsCsv = $null   # e.g. ".\bitbucket_repo_permissions.csv"
 
 # Prompt for token once per session (masked input, not saved in file)
-if (-not $Token) {
+if (-not $global:Token) {
     $secure = Read-Host "Bitbucket token" -AsSecureString
-    $Token  = [System.Net.NetworkCredential]::new("", $secure).Password
+    $global:Token = [System.Net.NetworkCredential]::new("", $secure).Password
 }
-$Headers = @{ Authorization = "Bearer $Token" }
+$Headers = @{ Authorization = "Bearer $global:Token" }
 
 function Get-Paged($url) {
     $start = 0; $all = @()
@@ -34,7 +34,7 @@ try {
     }
 } catch {
     Write-Error "Couldn't list groups: $($_.Exception.Message)"
-    Write-Host "If 401, clear the token and re-run:  Remove-Variable Token" -ForegroundColor Yellow
+    Write-Host "If 401, clear the token and re-run:  Remove-Variable Token -Scope Global" -ForegroundColor Yellow
     return
 }
 
