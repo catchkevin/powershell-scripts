@@ -1,16 +1,17 @@
 $BaseUrl  = "http://bitbucket.xifin.com:7990"
-$Token    = "keeper_record_name_bitbucket on prim - token"
-$Headers  = @{ Authorization = "Bearer $Token" }
 $OutFile  = ".\bitbucket_repo_permissions.csv"
 
-# Project names OR keys - either works
-$Projects = @(
-    "SSO",
-    "Business Intelligence",
-    "Platform-API",
-    "Platform-Portals",
-    "Platform-Webservices"
-)
+# Prompt for token once per session (masked, not saved in file)
+if (-not $Token -or $Token -like "paste*") {
+    $secure = Read-Host "Bitbucket token" -AsSecureString
+    $Token  = [System.Net.NetworkCredential]::new("", $secure).Password
+}
+$Headers = @{ Authorization = "Bearer $Token" }
+
+# Prompt for projects (names or keys, comma separated)
+$input = Read-Host "Projects (comma separated, names or keys)"
+$Projects = $input -split "," | ForEach-Object { $_.Trim() } | Where-Object { $_ }
+if (-not $Projects) { Write-Error "No projects entered."; return }
 
 function Get-Paged($url) {
     $start = 0; $all = @()
@@ -40,15 +41,15 @@ function Add-Perms($rows, $url, $projName, $projKey, $repoName) {
     }
 }
 
-# Connectivity check
+# Auth check
 try {
-    $info = Invoke-RestMethod -Uri "$BaseUrl/rest/api/1.0/application-properties" -Headers $Headers
-    Write-Host "Connected to Bitbucket $($info.version)" -ForegroundColor Green
+    Invoke-RestMethod -Uri "$BaseUrl/rest/api/1.0/projects?limit=1" -Headers $Headers | Out-Null
 } catch {
-    Write-Error "Can't reach $BaseUrl : $($_.Exception.Message)"; return
+    Write-Error "Auth failed: $($_.Exception.Message)"
+    Write-Host "Clear the token and re-run:  Remove-Variable Token" -ForegroundColor Yellow
+    return
 }
 
-# Resolve names/keys -> project objects
 $rows = [System.Collections.Generic.List[object]]::new()
 $allProjects = $null
 
