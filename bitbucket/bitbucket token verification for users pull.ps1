@@ -1,1 +1,0 @@
-Invoke-RestMethod -Uri "$BaseUrl/rest/api/1.0/admin/groups?limit=5" -Headers $Headers | Select -Expand values
