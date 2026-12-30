@@ -1,12 +1,12 @@
-$BaseUrl = "http://bitbucket.xifin.com:7990"
+$BaseUrl = "http://bitbucket.xifin.com:7990"  # HTTP only: server has no HTTPS listener, so the token is sent unencrypted
 $OutFile = ".\bitbucket_yacc_$(Get-Date -Format 'yyyyMMdd_HHmm').csv"
 
-# --- Prompt for token (once per session, masked, not saved in file) ---
-if (-not $Token -or $Token -like "paste*") {
+# --- Prompt for token (kept in $global:Token for this PowerShell session, masked, not saved in file) ---
+if (-not $global:Token -or $global:Token -like "paste*") {
     $secure = Read-Host "Bitbucket token" -AsSecureString
-    $Token  = [System.Net.NetworkCredential]::new("", $secure).Password
+    $global:Token = [System.Net.NetworkCredential]::new("", $secure).Password
 }
-$Headers = @{ Authorization = "Bearer $Token" }
+$Headers = @{ Authorization = "Bearer $global:Token" }
 
 # --- Prompt for projects (quotes are stripped if typed) ---
 $projInput = Read-Host "Projects (comma separated, names or keys)"
@@ -33,7 +33,7 @@ try {
     Invoke-RestMethod -Uri "$BaseUrl/rest/api/1.0/projects?limit=1" -Headers $Headers | Out-Null
 } catch {
     Write-Error "Auth failed: $($_.Exception.Message)"
-    Write-Host "Clear the token and re-run:  Remove-Variable Token" -ForegroundColor Yellow
+    Write-Host "Clear the token and re-run:  Remove-Variable Token -Scope Global" -ForegroundColor Yellow
     return
 }
 
